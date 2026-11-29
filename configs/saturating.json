@@ -1,0 +1,22 @@
+{
+  "steps": 20,
+  "guidance_scale": 15.975510569378445,
+  "guidance_clip": 0.1,
+  "mmps_solver_iters": 8,
+  "mmps_lowpass_frac": 0.0,
+  "lowpass_schedule": "constant",
+  "lowpass_start": 0.0,
+  "lowpass_end": 0.0,
+  "lowpass_warmup_frac": 0.0,
+  "lowpass_schedule_alpha": 1.0,
+  "obs_mode": "arctan",
+  "obs_fraction": 0.25,
+  "obs_mask_seed": 42,
+  "sigma_obs_physical": 0.01,
+  "seed": 42,
+  "n_particles": 20,
+  "length": 100,
+  "metrics_tail": 20,
+  "startup_init_sigma_phys": 3.0,
+  "passes": 1
+}
