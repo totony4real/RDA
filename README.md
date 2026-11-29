@@ -1,40 +1,37 @@
-# Rolling Diffusion Data Assimilation
+# RDA: Rolling Diffusion Data Assimilation
 
-Private release candidate for `totony4real/RDA`. Public release and the license
-for original contributions await author approval. Checkpoint and dataset
-download locations will be added after hosting and redistribution approval.
-
-This repository releases RDA, not every baseline or ablation in the paper.
-`main` contains the installable, dataset-independent `rda` core. The `lorenz63`
-and `sqg` branches contain experiment adapters and depend on a pinned core commit.
-There is no ERA5 branch in this release.
-
-## Installation
-
-Use Python 3.11 and PyTorch 2.5.1 for the validated numerical environment.
-Install the appropriate PyTorch build first, then:
-
-```bash
-python -m pip install -e '.[test]'
-python -m pytest
-python examples/cpu_filter.py
-```
-
-The core depends only on PyTorch. Models, data, plotting and training workflows
-live on the experiment branches. See [Numerics](docs/numerics.md),
-[Verification](docs/verification.md), and [Release Checklist](docs/release.md).
-The branch ownership and core-update process are described in
-[Maintenance](docs/maintenance.md).
+RDA performs sequential data assimilation with rolling diffusion models.
+As observations arrive, it jointly refines the current state and a short window
+of recent history to produce a filtering ensemble.
 
 ## Experiments
 
-- [Lorenz-63: training, evaluation and plotting](https://github.com/totony4real/RDA/tree/lorenz63)
-- [SQG: training, evaluation and plotting](https://github.com/totony4real/RDA/tree/sqg)
+The shared `rda` package lives on `main`. Each experiment branch provides its
+model, data preparation, training, evaluation and plotting commands.
 
-Check out `lorenz63` or `sqg` and follow that branch's README. Its installer
-extracts the exact core commit recorded in `core-ref.txt` from this Git repository;
-it does not copy or modify core sources. A full clone is required.
+| Experiment | Branch |
+| --- | --- |
+| Lorenz-63 | [lorenz63](https://github.com/totony4real/RDA/tree/lorenz63) |
+| Surface quasigeostrophic system | [sqg](https://github.com/totony4real/RDA/tree/sqg) |
 
-Selected paper settings are provided; evaluation does not require tuning.
-Large data, checkpoints, predictions, private paths and research Git history are
-not included. Artifact manifests identify required files by SHA-256.
+Follow the README on the corresponding branch to run an experiment.
+
+## Installation
+
+Use Python 3.11 and PyTorch 2.5.1. After installing PyTorch for your CPU or GPU:
+
+```bash
+git clone https://github.com/totony4real/RDA.git
+cd RDA
+python -m pip install -e '.[test]'
+```
+
+Run a small CPU example and the core tests:
+
+```bash
+python examples/cpu_filter.py
+python -m pytest
+```
+
+See the [API guide](docs/api.md) and [numerical conventions](docs/numerics.md)
+for details of the shared implementation.
