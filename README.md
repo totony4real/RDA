@@ -64,6 +64,8 @@ Reference scores and per-trajectory results are in `references/high.json` and
 `references/low.json`. SED uses the supplied BPF marginal quantiles; ES uses
 the Euclidean three-coordinate norm and empirical J^2 pair denominator. The
 reported across-trajectory SD is the sample SD (ddof=1).
+Release verification against the original implementation and archived ensembles
+is recorded in [release-validation.json](references/release-validation.json).
 
 ## Training and data
 
