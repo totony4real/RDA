@@ -77,6 +77,8 @@ reference values are retained, not replaced with the new run. Identical seeds
 do not guarantee identical CUDA particles across different GPUs; validation
 compares physical metrics as well as numerical traces. No parameters were
 changed to compensate for this difference.
+The full-trajectory checks are recorded in
+[release-validation.json](references/release-validation.json).
 
 ## Data preparation and training
 
