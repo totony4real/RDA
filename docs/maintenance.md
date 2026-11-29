@@ -17,6 +17,9 @@ containing the main branch's objects, not a downloaded branch ZIP or shallow
 single-branch clone. PyTorch is installed separately so its CUDA build is not
 silently replaced. No editable core installation is required.
 
+Documentation-only commits on `main` do not require a new numerical-core pin.
+Both experiment branches continue to use the same validated core snapshot.
+
 The current work uses existing checkpoint weights. Training smoke tests use
 small synthetic datasets and are not replacement models for reported results.
 Artifact manifests identify data and weights without embedding machine paths.
