@@ -1,5 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the RDA manuscript. Author-approved bibliographic metadata is pending before publication."
 title: "Rolling Diffusion Data Assimilation"
+authors:
+  - name: "RDA contributors"
 type: software
 version: 0.1.0

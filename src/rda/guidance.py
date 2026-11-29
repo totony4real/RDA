@@ -4,8 +4,20 @@ import torch
 from .solvers import gmres
 
 
-def mmps(sde, x, times, prediction, target, jvp, noise_variance, *, solver="gmres", iterations=5,
-         jitter=0.0, skip_nonfinite=False):
+def mmps(
+    sde,
+    x,
+    times,
+    prediction,
+    target,
+    jvp,
+    noise_variance,
+    *,
+    solver="gmres",
+    iterations=5,
+    jitter=0.0,
+    skip_nonfinite=False,
+):
     """Return -sigma * likelihood score, before clipping and guidance scale.
 
     prediction(clean_window) and jvp(clean_window, tangent) operate in the
@@ -20,7 +32,9 @@ def mmps(sde, x, times, prediction, target, jvp, noise_variance, *, solver="gmre
     target = target.to(x)
     prefactor = sigma.square() / mu
     innovation = target - pred
-    if skip_nonfinite and (not torch.isfinite(clean).all() or not torch.isfinite(innovation).all()):
+    if skip_nonfinite and (
+        not torch.isfinite(clean).all() or not torch.isfinite(innovation).all()
+    ):
         return None
 
     def cov_y(v):
@@ -31,7 +45,9 @@ def mmps(sde, x, times, prediction, target, jvp, noise_variance, *, solver="gmre
     if solver == "dense":
         b, m = pred.shape
         eye = torch.eye(m, device=x.device, dtype=x.dtype)
-        columns = [cov_y(eye[j].unsqueeze(0).expand(b, -1)).unsqueeze(-1) for j in range(m)]
+        columns = [
+            cov_y(eye[j].unsqueeze(0).expand(b, -1)).unsqueeze(-1) for j in range(m)
+        ]
         covariance = torch.cat(columns, dim=-1) + jitter * eye.unsqueeze(0)
         if skip_nonfinite and not torch.isfinite(covariance).all():
             return None
@@ -41,13 +57,17 @@ def mmps(sde, x, times, prediction, target, jvp, noise_variance, *, solver="gmre
             u = (torch.linalg.pinv(covariance) @ innovation.unsqueeze(-1)).squeeze(-1)
     elif solver == "gmres":
         if jitter != 0:
-            raise ValueError("GMRES jitter is not implicit; include it in noise_variance")
+            raise ValueError(
+                "GMRES jitter is not implicit; include it in noise_variance"
+            )
         u = gmres(cov_y, innovation, iterations=iterations)
     else:
         raise ValueError(f"Unknown MMPS solver: {solver}")
     if skip_nonfinite and not torch.isfinite(u).all():
         return None
-    score = torch.autograd.grad(pred, x_var, u, retain_graph=False, create_graph=False)[0]
+    score = torch.autograd.grad(pred, x_var, u, retain_graph=False, create_graph=False)[
+        0
+    ]
     correction = -sigma * score.detach()
     if skip_nonfinite and not torch.isfinite(correction).all():
         return None

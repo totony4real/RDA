@@ -1,10 +1,17 @@
 """Batched GMRES, retaining the research implementation arithmetic."""
+
 from typing import Optional
 import torch
 from torch import Tensor
 
-def gmres(A, b: Tensor, x0: Optional[Tensor] = None, iterations: int = 1,
-          dtype: torch.dtype = torch.float64) -> Tensor:
+
+def gmres(
+    A,
+    b: Tensor,
+    x0: Optional[Tensor] = None,
+    iterations: int = 1,
+    dtype: torch.dtype = torch.float64,
+) -> Tensor:
     """Adapted from FlowDAS-main/experiments/sqg/utils.py.
     Solves Ax = b in the last-dim vector space; batched on leading dims."""
     epsilon = torch.finfo(dtype).smallest_normal
@@ -69,5 +76,9 @@ def gmres(A, b: Tensor, x0: Optional[Tensor] = None, iterations: int = 1,
         upper=True,
     ).squeeze(dim=-1)
 
-    x = torch.einsum("...ij,...i", V, y) if x0 is None else x0 + torch.einsum("...ij,...i", V, y)
+    x = (
+        torch.einsum("...ij,...i", V, y)
+        if x0 is None
+        else x0 + torch.einsum("...ij,...i", V, y)
+    )
     return x.to(b)

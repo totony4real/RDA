@@ -26,7 +26,9 @@ def spatial_lowpass(correction, fraction, spatial_shape):
     fx = torch.fft.rfftfreq(width, device=z.device, dtype=z.dtype)
     radius = torch.sqrt(fy[:, None].square() + fx[None, :].square())
     mask = radius <= float(fraction) * radius.max()
-    return torch.fft.irfft2(torch.fft.rfft2(z, dim=(-2, -1)) * mask, s=(height, width), dim=(-2, -1)).reshape_as(correction)
+    return torch.fft.irfft2(
+        torch.fft.rfft2(z, dim=(-2, -1)) * mask, s=(height, width), dim=(-2, -1)
+    ).reshape_as(correction)
 
 
 @dataclass(frozen=True)

@@ -22,6 +22,8 @@ python examples/cpu_filter.py
 The core depends only on PyTorch. Models, data, plotting and training workflows
 live on the experiment branches. See [Numerics](docs/numerics.md) and
 [Release Checklist](docs/release.md).
+The branch ownership and core-update process are described in
+[Maintenance](docs/maintenance.md).
 
 ## Experiments
 

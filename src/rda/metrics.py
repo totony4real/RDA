@@ -1,4 +1,5 @@
 """Physical-space metrics. SED/ES retain the reference implementation."""
+
 from __future__ import annotations
 import torch
 from torch import Tensor
@@ -20,8 +21,11 @@ def fair_crps(ensemble, truth):
     values = []
     for ens, obs in zip(ensemble, truth):
         term1 = (ens - obs.unsqueeze(0)).abs().mean(dim=0)
-        pair = ((ens[:, None] - ens[None, :]).abs().sum(dim=(0, 1)) / float(2*j*(j-1))
-                if j > 1 else torch.zeros_like(term1))
+        pair = (
+            (ens[:, None] - ens[None, :]).abs().sum(dim=(0, 1)) / float(2 * j * (j - 1))
+            if j > 1
+            else torch.zeros_like(term1)
+        )
         values.append((term1 - pair).mean())
     return torch.stack(values)
 
@@ -40,6 +44,7 @@ def spread_skill_ratio(ensemble, truth, finite_ensemble_correction=True):
     factor = (j + 1) / j if finite_ensemble_correction else 1.0
     return (factor * variance / mse).sqrt()
 
+
 def compute_quantile_crps_1d(
     ens_samples: Tensor,
     truth_quantiles: Tensor,
@@ -56,7 +61,9 @@ def compute_quantile_crps_1d(
             f"{tuple(truth_quantiles.shape)}"
         )
     if quantile_probs.ndim != 1:
-        raise ValueError(f"quantile_probs must be 1D, got {tuple(quantile_probs.shape)}")
+        raise ValueError(
+            f"quantile_probs must be 1D, got {tuple(quantile_probs.shape)}"
+        )
     if truth_quantiles.shape[-1] != quantile_probs.numel():
         raise ValueError("truth_quantiles and quantile_probs disagree on K")
 
