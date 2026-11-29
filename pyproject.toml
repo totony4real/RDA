@@ -1,19 +1,17 @@
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
-
 [project]
-name = "rolling-diffusion-da"
+name = "rda-lorenz63"
 version = "0.1.0"
-description = "Rolling diffusion data assimilation: shared numerical core"
+description = "RDA Lorenz-63 training and evaluation workflows"
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.5,<3"]
-
+dependencies = ["rolling-diffusion-da==0.1.0", "numpy>=1.24", "h5py>=3.8", "zuko>=1.0", "tqdm>=4"]
 [project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
 test = ["pytest>=8"]
-
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+[tool.setuptools]
+license-files = ["NOTICE.md", "SDA-LICENSE.txt"]

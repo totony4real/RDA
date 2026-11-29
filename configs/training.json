@@ -1,0 +1,20 @@
+{
+  "type": "rolling_prefix_lorenz_sqobs",
+  "schedule": "prefix",
+  "sde_class": "PrefixBlockRollingVPSDE",
+  "window": 22,
+  "commit_index": 14,
+  "embedding": 32,
+  "width": 256,
+  "depth": 5,
+  "activation": "SiLU",
+  "beta": 0.5,
+  "objective": "eps",
+  "epochs": 4096,
+  "batch_size": 64,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.001,
+  "scheduler": "linear",
+  "seed": 0
+}

@@ -1,0 +1,12 @@
+{
+  "steps": 10,
+  "guidance_scale": 1.513905837868514,
+  "guidance_clip": 1.0,
+  "gamma": 0.001,
+  "stride": 1,
+  "n_ensemble": 512,
+  "seed": 0,
+  "burn_in": 100,
+  "observation_key": "hi",
+  "renoise_denoise_passes": 1
+}

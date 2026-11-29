@@ -1,0 +1,11 @@
+{
+  "config.json": {
+    "sha256": "796d1ae6921e60b479da9b5fd5e237e1ed8eeedd4895af2a405341d82bb53906",
+    "bytes": 614
+  },
+  "state_best.pth": {
+    "sha256": "05a64340c838bef34046cf8a7269654474241c4ef8d5f64143ed2b8dbb6bbc68",
+    "bytes": 3602850
+  },
+  "note": "config.json is the original checkpoint config; configs/training.json is its path-free release representation."
+}
