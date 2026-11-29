@@ -1,7 +1,8 @@
 # Rolling Diffusion Data Assimilation
 
-Local release candidate. Publication and the license for original contributions
-await author approval. No checkpoint or dataset download URL has been invented.
+Private release candidate for `totony4real/RDA`. Public release and the license
+for original contributions await author approval. Checkpoint and dataset
+download locations will be added after hosting and redistribution approval.
 
 This repository releases RDA, not every baseline or ablation in the paper.
 `main` contains the installable, dataset-independent `rda` core. The `lorenz63`
@@ -26,6 +27,9 @@ The branch ownership and core-update process are described in
 [Maintenance](docs/maintenance.md).
 
 ## Experiments
+
+- [Lorenz-63: training, evaluation and plotting](https://github.com/totony4real/RDA/tree/lorenz63)
+- [SQG: training, evaluation and plotting](https://github.com/totony4real/RDA/tree/sqg)
 
 Check out `lorenz63` or `sqg` and follow that branch's README. Its installer
 extracts the exact core commit recorded in `core-ref.txt` from this Git repository;

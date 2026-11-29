@@ -8,7 +8,8 @@
 - [x] Non-editable wheel installation and synthetic workflow smoke tests.
 - [x] Final pinned-clone installation and privacy audit, including Git history.
 - [x] Pin both experiment branches to validated core commit.
-- [ ] Author approval: repository identity, original-work license, citation metadata.
+- [x] Author-approved repository identity: `totony4real/RDA`, private initially.
+- [ ] Author approval: original-work license and citation metadata.
 - [ ] Approved public hosting for checkpoints and data.
 - [ ] Final upstream attribution and redistribution clearance.
 
