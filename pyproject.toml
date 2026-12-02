@@ -1,17 +1,8 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
 [project]
 name = "rda-sqg"
 version = "0.1.0"
-description = "RDA SQG training and evaluation workflows"
-readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["rolling-diffusion-da==0.1.0", "numpy>=1.24", "h5py>=3.8", "einops>=0.7", "tqdm>=4"]
-[project.optional-dependencies]
-plot = ["matplotlib>=3.7"]
-test = ["pytest>=8"]
-[tool.setuptools.packages.find]
-where = ["src"]
-[tool.setuptools]
-license-files = ["NOTICE.md", "SDA-LICENSE.txt", "LUCIDRAINS-LICENSE.txt"]
+dependencies = ["rda", "h5py", "einops", "tqdm", "matplotlib"]
+
+[tool.uv.sources]
+rda = { git = "https://github.com/totony4real/RDA", branch = "main" }
