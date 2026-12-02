@@ -3,21 +3,15 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rolling-diffusion-da"
+name = "rda"
 version = "0.1.0"
-description = "Rolling diffusion data assimilation: shared numerical core"
+description = "Rolling diffusion data assimilation"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.5,<3"]
-
-[project.optional-dependencies]
-test = ["pytest>=8"]
+dependencies = ["torch>=2.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools]
-license-files = ["NOTICE.md", "SDA-LICENSE.txt"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+[dependency-groups]
+dev = ["pytest"]

@@ -1,74 +1,119 @@
-"""MMPS epsilon-space correction with explicit dense/GMRES solvers."""
+"""Moment-matching posterior sampling (MMPS) guidance and its stabilization."""
 
 import torch
-from .solvers import gmres
 
 
 def mmps(
-    sde,
-    x,
-    times,
-    prediction,
-    target,
-    jvp,
-    noise_variance,
-    *,
-    solver="gmres",
-    iterations=5,
-    jitter=0.0,
-    skip_nonfinite=False,
+    sde, x, t, observe, y, variance, jvp, solver="gmres", iterations=5, jitter=0.0
 ):
-    """Return -sigma * likelihood score, before clipping and guidance scale.
+    """Correction to the predicted noise that steers x towards observations y.
 
-    prediction(clean_window) and jvp(clean_window, tangent) operate in the
-    observation vector space [B,M]. Dense regularization is explicit: the L63
-    adapter supplies its gamma and jitter; SQG supplies observation variance only.
+    observe(clean) maps a clean window to the observed quantities [batch, M] and
+    jvp(clean, v) is its Jacobian-vector product. `variance` is the observation
+    noise variance. The M x M system is solved with GMRES, or exactly with
+    solver="dense" (`jitter` is then added to its diagonal).
     """
-    x_var = x.detach().clone().requires_grad_(True)
-    mu = sde.mu(times).unsqueeze(-1).clamp_min(1e-6)
-    sigma = sde.sigma(times).unsqueeze(-1)
-    clean = sde._predict_x0(x_var, times)
-    pred = prediction(clean)
-    target = target.to(x)
-    prefactor = sigma.square() / mu
-    innovation = target - pred
-    if skip_nonfinite and (
-        not torch.isfinite(clean).all() or not torch.isfinite(innovation).all()
-    ):
-        return None
+    x = x.detach().requires_grad_()
+    mu, sigma = sde.mu(t)[..., None], sde.sigma(t)[..., None]
+    clean = sde.predict_clean(x, t)
+    predicted = observe(clean)
+    gain = sigma.square() / mu
 
-    def cov_y(v):
-        at = torch.autograd.grad(pred, clean, v, retain_graph=True)[0]
-        jtv = torch.autograd.grad(clean, x_var, at, retain_graph=True)[0]
-        return noise_variance * v + jvp(clean, prefactor * jtv)
+    def covariance(v):
+        """(R + H V H^T) v, with V = gain * d clean / d x."""
+        hv = torch.autograd.grad(predicted, clean, v, retain_graph=True)[0]
+        jhv = torch.autograd.grad(clean, x, hv, retain_graph=True)[0]
+        return variance * v + jvp(clean, gain * jhv)
 
     if solver == "dense":
-        b, m = pred.shape
-        eye = torch.eye(m, device=x.device, dtype=x.dtype)
-        columns = [
-            cov_y(eye[j].unsqueeze(0).expand(b, -1)).unsqueeze(-1) for j in range(m)
-        ]
-        covariance = torch.cat(columns, dim=-1) + jitter * eye.unsqueeze(0)
-        if skip_nonfinite and not torch.isfinite(covariance).all():
-            return None
-        try:
-            u = torch.linalg.solve(covariance, innovation.unsqueeze(-1)).squeeze(-1)
-        except RuntimeError:
-            u = (torch.linalg.pinv(covariance) @ innovation.unsqueeze(-1)).squeeze(-1)
-    elif solver == "gmres":
-        if jitter != 0:
-            raise ValueError(
-                "GMRES jitter is not implicit; include it in noise_variance"
-            )
-        u = gmres(cov_y, innovation, iterations=iterations)
+        eye = torch.eye(predicted.shape[1], device=x.device, dtype=x.dtype)
+        matrix = torch.stack([covariance(e.expand_as(predicted)) for e in eye], dim=-1)
+        u = torch.linalg.solve(matrix + jitter * eye, y - predicted)
     else:
-        raise ValueError(f"Unknown MMPS solver: {solver}")
-    if skip_nonfinite and not torch.isfinite(u).all():
-        return None
-    score = torch.autograd.grad(pred, x_var, u, retain_graph=False, create_graph=False)[
-        0
-    ]
-    correction = -sigma * score.detach()
-    if skip_nonfinite and not torch.isfinite(correction).all():
-        return None
-    return correction
+        u = gmres(covariance, y - predicted, iterations)
+    score = torch.autograd.grad(predicted, x, u)[0]
+    return -sigma * score
+
+
+def gmres(A, b, iterations, dtype=torch.float64):
+    """Batched GMRES for A x = b over the last dimension, starting from x = 0.
+
+    Batch items that have converged are frozen, since expanding their Krylov
+    space further only amplifies roundoff.
+    """
+    epsilon = torch.finfo(dtype).smallest_normal
+
+    def normalize(x):
+        norm = torch.linalg.vector_norm(x, dim=-1)
+        return x / torch.clip(norm[..., None], min=epsilon), norm
+
+    def rotation(a, b_):
+        c = torch.clip(torch.sqrt(a * a + b_ * b_), min=epsilon)
+        return a / c, -b_ / c
+
+    V = [None] * (iterations + 1)
+    B = [None] * (iterations + 1)
+    H = [[None] * iterations for _ in range(iterations + 1)]
+    cs = [None] * iterations
+    ss = [None] * iterations
+
+    V[0], B[0] = normalize(b.to(dtype))
+    residual_tol = 10.0 * torch.finfo(b.dtype).eps * B[0]
+    active = B[0] > 0
+
+    for j in range(iterations):
+        V[j] = torch.where(active[..., None], V[j], torch.zeros_like(V[j]))
+        B[j] = torch.where(active, B[j], torch.zeros_like(B[j]))
+        w = A(V[j].to(b)).to(dtype)
+        for i in range(j + 1):
+            H[i][j] = torch.einsum("...i,...i", w, V[i])
+            w = w - H[i][j][..., None] * V[i]
+        V[j + 1], H[j + 1][j] = normalize(w)
+
+        for i in range(j):
+            tmp = cs[i] * H[i][j] - ss[i] * H[i + 1][j]
+            H[i + 1][j] = cs[i] * H[i + 1][j] + ss[i] * H[i][j]
+            H[i][j] = tmp
+        H[j][j] = torch.where(active, H[j][j], torch.ones_like(H[j][j]))
+        H[j + 1][j] = torch.where(active, H[j + 1][j], torch.zeros_like(H[j + 1][j]))
+        cs[j], ss[j] = rotation(H[j][j], H[j + 1][j])
+        H[j][j] = cs[j] * H[j][j] - ss[j] * H[j + 1][j]
+        B[j + 1] = ss[j] * B[j]
+        B[j] = cs[j] * B[j]
+        for i in range(j + 1, iterations + 1):
+            H[i][j] = torch.zeros_like(H[j][j])
+        active = active & (B[j + 1].abs() > residual_tol)
+
+    V = torch.stack(V[:-1], dim=-2)
+    B = torch.stack(B[:-1], dim=-1)
+    H = torch.stack([torch.stack(row, dim=-1) for row in H[:-1]], dim=-2)
+    eye = torch.eye(iterations, dtype=dtype, device=H.device)
+    y = torch.linalg.solve_triangular(
+        H + epsilon * eye, B.unsqueeze(-1), upper=True
+    ).squeeze(-1)
+    return torch.einsum("...ij,...i", V, y).to(b)
+
+
+def clip_rms(correction, threshold):
+    """Rescale each member's correction to an RMS of at most `threshold`
+    (0 disables clipping)."""
+    if threshold <= 0:
+        return correction
+    rms = correction.square().mean(dim=(1, 2), keepdim=True).sqrt().clamp_min(1e-12)
+    return correction * (threshold / rms).clamp(max=1.0)
+
+
+def spatial_lowpass(correction, cutoff, shape):
+    """Remove spatial frequencies above `cutoff` (a fraction of the largest
+    radial frequency) from a correction [batch, L, C*H*W], shape = (C, H, W).
+    A cutoff of 0 disables filtering."""
+    if cutoff <= 0:
+        return correction
+    channels, height, width = shape
+    z = correction.unflatten(-1, shape)
+    fy = torch.fft.fftfreq(height, device=z.device, dtype=z.dtype)
+    fx = torch.fft.rfftfreq(width, device=z.device, dtype=z.dtype)
+    radius = torch.sqrt(fy[:, None].square() + fx[None, :].square())
+    mask = radius <= cutoff * radius.max()
+    z = torch.fft.irfft2(torch.fft.rfft2(z) * mask, s=(height, width))
+    return z.flatten(-3)
