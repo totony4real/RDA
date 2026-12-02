@@ -1,24 +1,31 @@
-"""SDA L63 transition and normalization, in physical units before preprocess."""
+"""Stochastic Lorenz-63 system, in physical units."""
 
 import torch
 from torch.distributions import MultivariateNormal, Normal
 
+MEAN = [0.0, 0.0, 25.0]
+STD = [8.0, 9.0, 8.6]
+
 
 def prior(members):
-    mu = torch.tensor([0.0, 0.0, 25.0])
+    """Broad Gaussian over the attractor, used to initialize ensembles."""
     cov = torch.tensor([[64.0, 50.0, 0.0], [50.0, 81.0, 0.0], [0.0, 0.0, 75.0]])
-    return MultivariateNormal(mu, cov).sample((members,))
+    return MultivariateNormal(torch.tensor(MEAN), cov).sample((members,))
 
 
 def preprocess(x):
-    return (x - x.new_tensor([0.0, 0.0, 25.0])) / x.new_tensor([8.0, 9.0, 8.6])
+    """Physical to normalized units."""
+    return (x - x.new_tensor(MEAN)) / x.new_tensor(STD)
 
 
 def postprocess(x):
-    return x.new_tensor([0.0, 0.0, 25.0]) + x.new_tensor([8.0, 9.0, 8.6]) * x
+    """Normalized to physical units."""
+    return x.new_tensor(MEAN) + x.new_tensor(STD) * x
 
 
 def transition(x, dt=0.025):
+    """One RK4 step followed by Gaussian noise of standard deviation sqrt(dt)."""
+
     def f(z):
         return torch.stack(
             (

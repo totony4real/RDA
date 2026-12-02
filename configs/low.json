@@ -1,12 +1,12 @@
 {
+  "stride": 6,
   "steps": 15,
   "guidance_scale": 7.771100590358861,
   "guidance_clip": 0.0,
   "gamma": 0.03,
-  "stride": 6,
-  "n_ensemble": 512,
-  "seed": 0,
+  "passes": 1,
+  "members": 512,
+  "length": 1000,
   "burn_in": 100,
-  "observation_key": "hi",
-  "renoise_denoise_passes": 1
+  "seed": 0
 }
