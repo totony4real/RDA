@@ -1,0 +1,17 @@
+<div id="training-sample-reel-container">
+  {% if reel_error %}
+    <p class="artifact-message artifact-message--error">{{ reel_error }}</p>
+  {% elif reel %}
+    {{ reel|json_script:"training-sample-reel-data" }}
+    <rolling-da-training-sample-reel
+      id="training-sample-reel"
+      data-source="training-sample-reel-data"
+      data-ignore-morph
+      data-attr:playhead="$playhead"
+      data-attr:visible-count="$visibleFrameCount"
+      data-attr:color-min="$colorMin"
+      data-attr:color-max="$colorMax"
+      data-attr:error-extent="$errorExtent"
+    ></rolling-da-training-sample-reel>
+  {% endif %}
+</div>

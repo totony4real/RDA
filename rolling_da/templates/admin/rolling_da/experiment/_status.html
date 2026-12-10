@@ -1,0 +1,9 @@
+<div id="training-status" class="training-status training-status--{{ status_kind }}">
+  <span class="training-status__dot" aria-hidden="true"></span>
+  <strong>{{ status_label }}</strong>
+  {% if experiment.time_completed %}
+    <span>Completed {{ experiment.time_completed|date:"Y-m-d H:i:s T" }}</span>
+  {% else %}
+    <span>Created {{ experiment.time_created|date:"Y-m-d H:i:s T" }}</span>
+  {% endif %}
+</div>

@@ -1,0 +1,37 @@
+#toolbar #changelist-search > div {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    max-width: none;
+    width: 100%;
+}
+
+#toolbar #changelist-search #searchbar {
+    flex: 1 1 auto;
+    margin: 0;
+    max-width: none;
+    min-width: 0;
+    width: 0;
+}
+
+#toolbar #changelist-search input[type="submit"] {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+#toolbar #copy-experiment-alt-ids {
+    background: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 -15px 20px -10px rgba(0, 0, 0, 0.15) inset;
+    color: var(--body-fg);
+    cursor: pointer;
+    font-size: 0.8125rem;
+    margin-top: 10px;
+    padding: 4px 8px;
+    vertical-align: middle;
+}
+
+#toolbar #copy-experiment-alt-ids:focus,
+#toolbar #copy-experiment-alt-ids:hover {
+    border-color: var(--body-quiet-color);
+}

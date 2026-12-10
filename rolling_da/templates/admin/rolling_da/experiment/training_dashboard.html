@@ -1,0 +1,146 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'rolling_da/training-dashboard.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script
+    type="module"
+    src="https://cdn.jsdelivr.net/gh/starfederation/datastar@73ab00e7c06d8c2bad030fdddafba800fcccbde2/bundles/datastar.js"
+    integrity="sha384-yHqFPXJio1slWODLf67ZFfuDhhPUccOzGpGJF0d5fitjEfihEVrVvzMsfH8TxCiO"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@3.1.0/plotly-basic.min.js"
+    integrity="sha384-7U7ehGKdL5gsFu89O1kYrHLPKpTf6BJ1bIe+nke+R5+CpdiuJCH2K/TG9JuNqq5l"
+    crossorigin="anonymous"
+  ></script>
+  <script type="module" src="{% static 'rolling_da/training-dashboard.js' %}"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:rolling_da_experiment_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; <a href="{% url 'admin:rolling_da_experiment_change' experiment.pk %}">{{ experiment.alt_id }}</a>
+    &rsaquo; Training dashboard
+  </div>
+{% endblock %}
+
+{% block content %}
+  <main
+    class="training-dashboard"
+    data-signals='{
+      "playing": false,
+      "fps": 2,
+      "playhead": 0,
+      "visibleFrameCount": 1,
+      "channel": {% if reel %}{{ reel.channel }}{% else %}0{% endif %},
+      "channelCount": {% if reel %}{{ reel.channel_count }}{% else %}1{% endif %},
+      "frameCount": {% if reel %}{{ reel.frames|length }}{% else %}1{% endif %},
+      "colorMin": {% if reel %}{{ reel.limits.color_min }}{% else %}-1{% endif %},
+      "colorMax": {% if reel %}{{ reel.limits.color_max }}{% else %}1{% endif %},
+      "autoColorMin": {% if reel %}{{ reel.limits.color_min }}{% else %}-1{% endif %},
+      "autoColorMax": {% if reel %}{{ reel.limits.color_max }}{% else %}1{% endif %},
+      "colorFloor": {% if reel %}{{ reel.limits.full_min }}{% else %}-1{% endif %},
+      "colorCeiling": {% if reel %}{{ reel.limits.full_max }}{% else %}1{% endif %},
+      "errorExtent": {% if reel %}{{ reel.limits.error_extent }}{% else %}1{% endif %},
+      "autoErrorExtent": {% if reel %}{{ reel.limits.error_extent }}{% else %}1{% endif %},
+      "errorCeiling": {% if reel %}{{ reel.limits.full_error_extent }}{% else %}1{% endif %},
+      "sampleVersion": "",
+      "_lastFrameAt": 0
+    }'
+    data-on-interval__duration.16ms="$playing && $frameCount > 0 && Date.now() - $_lastFrameAt >= 1000 / $fps && ($_lastFrameAt = Date.now(), $playhead = ($playhead + 1) % $frameCount)"
+    {% if stream_enabled %}data-init="@get('{% url 'admin:rolling_da_experiment_training_stream' experiment.pk %}')"{% endif %}
+  >
+    <header class="dashboard-header">
+      <div>
+        <p class="eyebrow">Experiment {{ experiment.alt_id }}</p>
+        <h1>Training telemetry</h1>
+        <p class="dashboard-intro">Live loss traces and the latest normalized training sample.</p>
+      </div>
+      {% include "admin/rolling_da/experiment/_status.html" %}
+    </header>
+
+    {% include "admin/rolling_da/experiment/_metrics.html" %}
+
+    <section id="sample-panel" class="dashboard-panel dashboard-panel--reel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Training loss sample</p>
+          <h2>Denoising tape reel</h2>
+        </div>
+        <div class="channel-control">
+          <label for="channel">Latent channel</label>
+          <input
+            id="channel"
+            type="number"
+            min="0"
+            data-attr:max="$channelCount - 1"
+            step="1"
+            data-bind:channel
+            data-on:change="@get('{% url 'admin:rolling_da_experiment_training_reel' experiment.pk %}')"
+          >
+        </div>
+      </div>
+
+      <div class="reel-controls" aria-label="Playback controls">
+        <button type="button" data-on:click="$playhead = ($playhead - 1 + $frameCount) % $frameCount">Previous</button>
+        <button
+          type="button"
+          class="play-button"
+          data-on:click="$playing = !$playing; $_lastFrameAt = Date.now()"
+          data-text="$playing ? 'Pause' : 'Play'"
+        >Play</button>
+        <button type="button" data-on:click="$playhead = ($playhead + 1) % $frameCount">Next</button>
+
+        <label class="compact-control">
+          <span>FPS</span>
+          <input type="number" min="0.25" max="30" step="0.25" data-bind:fps>
+        </label>
+        <label class="compact-control">
+          <span>Visible frames</span>
+          <input type="number" min="1" data-attr:max="$frameCount" step="1" data-bind:visible-frame-count>
+        </label>
+        <label class="timeline-control">
+          <span>Playhead <strong data-text="$playhead + 1"></strong>/<span data-text="$frameCount"></span></span>
+          <input type="range" min="0" data-attr:max="$frameCount - 1" step="1" data-bind:playhead>
+        </label>
+      </div>
+
+      <div class="color-controls" aria-label="Colormap controls">
+        <fieldset>
+          <legend>x, xt, and xhat scale</legend>
+          <label>
+            <span>Minimum</span>
+            <input type="range" step="any" data-attr:min="$colorFloor" data-attr:max="$colorCeiling" data-bind:color-min>
+            <input type="number" step="any" data-bind:color-min>
+          </label>
+          <label>
+            <span>Maximum</span>
+            <input type="range" step="any" data-attr:min="$colorFloor" data-attr:max="$colorCeiling" data-bind:color-max>
+            <input type="number" step="any" data-bind:color-max>
+          </label>
+          <button type="button" data-on:click="$colorMin = $autoColorMin; $colorMax = $autoColorMax">Reset robust limits</button>
+        </fieldset>
+        <fieldset>
+          <legend>Signed error scale</legend>
+          <label>
+            <span>Magnitude (&plusmn;)</span>
+            <input type="range" min="0.000001" step="any" data-attr:max="$errorCeiling" data-bind:error-extent>
+            <input type="number" min="0.000001" step="any" data-bind:error-extent>
+          </label>
+          <button type="button" data-on:click="$errorExtent = $autoErrorExtent">Reset robust limit</button>
+        </fieldset>
+      </div>
+
+      {% include "admin/rolling_da/experiment/_reel.html" %}
+      <span id="sample-update-trigger" hidden></span>
+    </section>
+  </main>
+{% endblock %}

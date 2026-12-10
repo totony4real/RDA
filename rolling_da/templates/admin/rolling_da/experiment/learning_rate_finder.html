@@ -1,0 +1,68 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'rolling_da/training-dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'rolling_da/learning-rate-finder.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script
+    src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@3.1.0/plotly-basic.min.js"
+    integrity="sha384-7U7ehGKdL5gsFu89O1kYrHLPKpTf6BJ1bIe+nke+R5+CpdiuJCH2K/TG9JuNqq5l"
+    crossorigin="anonymous"
+  ></script>
+  <script type="module" src="{% static 'rolling_da/learning-rate-finder.js' %}"></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:rolling_da_experiment_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; <a href="{% url 'admin:rolling_da_experiment_change' experiment.pk %}">{{ experiment.alt_id }}</a>
+    &rsaquo; Learning rate finder
+  </div>
+{% endblock %}
+
+{% block content %}
+  <main class="training-dashboard learning-rate-finder-dashboard">
+    <header class="dashboard-header">
+      <div>
+        <p class="eyebrow">Experiment {{ experiment.alt_id }}</p>
+        <h1>Learning rate finder</h1>
+        <p class="dashboard-intro">Smoothed training loss across the learning-rate range test.</p>
+      </div>
+      {% include "admin/rolling_da/experiment/_status.html" %}
+    </header>
+
+    <section class="dashboard-panel learning-rate-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Range test</p>
+          <h2>Loss against learning rate</h2>
+        </div>
+        {% if learning_rate_results %}
+          <span class="learning-rate-point-count">
+            {{ learning_rate_results.learning_rate|length }} sampled learning rates
+          </span>
+        {% endif %}
+      </div>
+
+      {% if learning_rate_error %}
+        <p class="artifact-message artifact-message--error">{{ learning_rate_error }}</p>
+      {% elif learning_rate_results %}
+        {{ learning_rate_results|json_script:"learning-rate-finder-data" }}
+        <rolling-da-learning-rate-finder data-source="learning-rate-finder-data">
+          <div
+            class="learning-rate-plot"
+            role="img"
+            aria-label="Loss plotted against learning rate on a logarithmic horizontal axis"
+          ></div>
+        </rolling-da-learning-rate-finder>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

@@ -1,0 +1,11 @@
+.learning-rate-finder-dashboard { max-width: 1200px; }
+.learning-rate-panel { min-width: 0; }
+.learning-rate-point-count { color: var(--telemetry-muted); font-size: 12px; }
+rolling-da-learning-rate-finder { display: block; min-width: 0; }
+.learning-rate-plot { background: #faf9f5; height: clamp(380px, 55vh, 620px); width: 100%; }
+
+@media (max-width: 700px) {
+  .learning-rate-finder-dashboard .dashboard-header,
+  .learning-rate-finder-dashboard .panel-heading { align-items: flex-start; flex-direction: column; }
+  .learning-rate-plot { height: 400px; }
+}

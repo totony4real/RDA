@@ -1,0 +1,17 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+  {% if original %}
+    <li>
+      <a href="{% url 'admin:rolling_da_experiment_learning_rate_finder' original.alt_id %}">Learning rate finder</a>
+    </li>
+    <li>
+      <a href="{% url 'admin:rolling_da_experiment_training' original.pk %}">Training dashboard</a>
+    </li>
+    <li>
+      <a href="{% url 'admin:rolling_da_experiment_rollouts' %}?experiments={{ original.pk|urlencode }}">Compare rollout</a>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

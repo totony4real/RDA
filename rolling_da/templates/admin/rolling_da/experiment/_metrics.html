@@ -1,0 +1,19 @@
+<section id="metrics-panel" class="dashboard-panel">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">Optimization</p>
+      <h2>Logged metrics</h2>
+    </div>
+  </div>
+  {% if metrics_error %}
+    <p class="artifact-message artifact-message--error">{{ metrics_error }}</p>
+  {% elif not metrics.training and not metrics.validation %}
+    <p class="artifact-message">Metrics have not been flushed yet.</p>
+  {% else %}
+    {{ metrics|json_script:"training-metrics-data" }}
+    <rolling-da-metrics
+      data-source="training-metrics-data"
+      data-ignore-morph
+    ></rolling-da-metrics>
+  {% endif %}
+</section>

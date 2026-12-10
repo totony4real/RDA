@@ -1,5 +1,41 @@
+# Figures saved by notebooks/compare_analyses.py
+notebooks/figures/
+
+# Zarr stores
+**.zarr
+
+# Workflow job logs
+cobalt-job-logs/
+
+# Logs, except the paper's Optuna studies
+*.log
+!optuna.log
+
+# marimo
+**/__marimo__
+
+# Python
 __pycache__/
-.venv/
+*.py[cod]
 *.egg-info/
-.pytest_cache/
 build/
+dist/
+
+# Environments
+.env
+.venv*/
+
+# Tests
+.hypothesis/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+local_settings.py
+db.sqlite3-journal
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

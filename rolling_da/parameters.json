@@ -1,0 +1,970 @@
+{
+    "parameters": [
+        {
+            "name": "train_start",
+            "description": "Inclusive start datetime for training data",
+            "type": "str"
+        },
+        {
+            "name": "train_end",
+            "description": "Exclusive end datetime for training data",
+            "type": "str"
+        },
+        {
+            "name": "val_start",
+            "description": "Inclusive start datetime for validation data",
+            "type": "str"
+        },
+        {
+            "name": "val_end",
+            "description": "Exclusive end datetime for validation data",
+            "type": "str"
+        },
+        {
+            "name": "test_start",
+            "description": "Inclusive start datetime for test data",
+            "type": "str"
+        },
+        {
+            "name": "test_end",
+            "description": "Exclusive end datetime for test data",
+            "type": "str"
+        },
+        {
+            "name": "frame_count",
+            "description": "Number of frames in each data window",
+            "type": "int"
+        },
+        {
+            "name": "window_stride",
+            "description": "Stride between frames in a data window",
+            "type": "int"
+        },
+        {
+            "name": "batch_size",
+            "description": "Examples per GPU batch: data windows (training), ensemble members (assimilation), or initial times, also the store chunk (forecast)",
+            "type": "int"
+        },
+        {
+            "name": "num_workers",
+            "description": "Number of data loader worker processes",
+            "type": "int"
+        },
+        {
+            "name": "single_validation_batch",
+            "description": "Whether validation uses one evenly sampled batch",
+            "type": "bool"
+        },
+        {
+            "name": "learning_rate",
+            "description": "Optimizer learning rate",
+            "type": "float"
+        },
+        {
+            "name": "beta_1",
+            "description": "First moment coefficient",
+            "type": "float"
+        },
+        {
+            "name": "beta_2",
+            "description": "Second moment coefficient",
+            "type": "float"
+        },
+        {
+            "name": "weight_decay",
+            "description": "Optimizer weight decay coefficient",
+            "type": "float"
+        },
+        {
+            "name": "in_channels",
+            "description": "Number of input latent channels",
+            "type": "int"
+        },
+        {
+            "name": "model_name",
+            "description": "Model configuration name",
+            "type": "str"
+        },
+        {
+            "name": "architecture",
+            "description": "Model architecture name",
+            "type": "str"
+        },
+        {
+            "name": "mod_features",
+            "description": "Number of diffusion-time modulation features",
+            "type": "int"
+        },
+        {
+            "name": "hidden_channels",
+            "description": "Number of hidden transformer channels",
+            "type": "int"
+        },
+        {
+            "name": "hidden_blocks",
+            "description": "Number of transformer blocks",
+            "type": "int"
+        },
+        {
+            "name": "ffn_factor",
+            "description": "Feed-forward hidden-size multiplier",
+            "type": "int"
+        },
+        {
+            "name": "attention_heads",
+            "description": "Number of attention heads",
+            "type": "int"
+        },
+        {
+            "name": "qk_norm",
+            "description": "Whether to normalize attention queries and keys",
+            "type": "bool"
+        },
+        {
+            "name": "rope",
+            "description": "Whether to use rotary position embeddings",
+            "type": "bool"
+        },
+        {
+            "name": "patch_size_time",
+            "description": "Temporal patch size",
+            "type": "int"
+        },
+        {
+            "name": "patch_size_height",
+            "description": "Latitudinal patch size",
+            "type": "int"
+        },
+        {
+            "name": "patch_size_width",
+            "description": "Longitudinal patch size",
+            "type": "int"
+        },
+        {
+            "name": "dropout",
+            "description": "Transformer dropout probability",
+            "type": "float"
+        },
+        {
+            "name": "checkpointing",
+            "description": "Whether to use gradient checkpointing",
+            "type": "bool"
+        },
+        {
+            "name": "alpha",
+            "description": "Probability-path alpha schedule",
+            "type": "str"
+        },
+        {
+            "name": "eta",
+            "description": "Probability-path numerical stability term",
+            "type": "float"
+        },
+        {
+            "name": "sigma_min",
+            "description": "Minimum probability-path noise scale",
+            "type": "float"
+        },
+        {
+            "name": "sigma_max",
+            "description": "Maximum probability-path noise scale",
+            "type": "float"
+        },
+        {
+            "name": "rho",
+            "description": "Noise schedule curvature",
+            "type": "float"
+        },
+        {
+            "name": "p_mean",
+            "description": "Lognormal mean used by diffusion loss weighting",
+            "type": "float"
+        },
+        {
+            "name": "p_std",
+            "description": "Lognormal standard deviation used by diffusion loss weighting",
+            "type": "float"
+        },
+        {
+            "name": "noise_alpha",
+            "description": "Autoregressive coefficient for progressive temporal noise",
+            "type": "float"
+        },
+        {
+            "name": "max_epochs",
+            "description": "Number of scheduled training epochs",
+            "type": "int"
+        },
+        {
+            "name": "clean_frame_frac",
+            "description": "Fraction of clean frames in each diffusion window",
+            "type": "float"
+        },
+        {
+            "name": "noise_clean_frames",
+            "description": "Whether diffusion adds noise to clean frames",
+            "type": "bool"
+        },
+        {
+            "name": "window_sampling_steps",
+            "description": "Solver steps per window. Rolling frames split them over the window's noisy frames (sampling_steps_per_frame, rounded down; see the ERDM paper for why this can be a float); whole-window samplers use its integer part.",
+            "type": "float"
+        },
+        {
+            "name": "precision",
+            "description": "Lightning numerical precision mode",
+            "type": "str"
+        },
+        {
+            "name": "accumulate_grad_batches",
+            "description": "Number of batches accumulated before an optimizer step",
+            "type": "int"
+        },
+        {
+            "name": "gradient_clip_value",
+            "description": "Maximum gradient norm used by Lightning",
+            "type": "float"
+        },
+        {
+            "name": "autoencoder_context_channels",
+            "description": "Number of physical context channels",
+            "type": "int"
+        },
+        {
+            "name": "autoencoder_latent_channels",
+            "description": "Number of autoencoder latent channels",
+            "type": "int"
+        },
+        {
+            "name": "autoencoder_hidden_channels",
+            "description": "Comma-separated autoencoder hidden channels",
+            "type": "str"
+        },
+        {
+            "name": "autoencoder_hidden_blocks",
+            "description": "Comma-separated autoencoder hidden block counts",
+            "type": "str"
+        },
+        {
+            "name": "autoencoder_resize",
+            "description": "Autoencoder spatial resize factor",
+            "type": "int"
+        },
+        {
+            "name": "autoencoder_saturation",
+            "description": "Autoencoder latent saturation function",
+            "type": "str"
+        },
+        {
+            "name": "autoencoder_saturation_bound",
+            "description": "Autoencoder latent saturation bound",
+            "type": "float"
+        },
+        {
+            "name": "autoencoder_latent_noise_level",
+            "description": "Latent noise level used during autoencoder training",
+            "type": "float"
+        },
+        {
+            "name": "autoencoder_stride",
+            "description": "Autoencoder convolution stride",
+            "type": "int"
+        },
+        {
+            "name": "autoencoder_pixel_shuffle",
+            "description": "Whether the autoencoder uses pixel shuffle",
+            "type": "bool"
+        },
+        {
+            "name": "autoencoder_periodic_longitude",
+            "description": "Whether autoencoder convolutions wrap longitude",
+            "type": "bool"
+        },
+        {
+            "name": "autoencoder_identity_init",
+            "description": "Whether autoencoder residual blocks use identity initialization",
+            "type": "bool"
+        },
+        {
+            "name": "training_experiment_alt_id",
+            "description": "Alternative ID of an experiment that trained a model",
+            "type": "str"
+        },
+        {
+            "name": "training_checkpoint",
+            "description": "Traind model checkpoint: best or last",
+            "type": "str"
+        },
+        {
+            "name": "physical_era5_dataset_alt_id",
+            "description": "Saved dataset alternative ID for physical ERA5",
+            "type": "str"
+        },
+        {
+            "name": "latent_era5_dataset_alt_id",
+            "description": "Saved dataset alternative ID for latent ERA5 encoding",
+            "type": "str"
+        },
+        {
+            "name": "latent_statistics_dataset_alt_id",
+            "description": "Saved dataset alternative ID for latent statistics",
+            "type": "str"
+        },
+        {
+            "name": "physical_statistics_dataset_alt_id",
+            "description": "Saved dataset alternative ID for physical statistics",
+            "type": "str"
+        },
+        {
+            "name": "station_metadata_dataset_alt_id",
+            "description": "Saved dataset alternative ID for station metadata",
+            "type": "str"
+        },
+        {
+            "name": "forecast_strategy",
+            "description": "Forecast strategy: rolling, sliding_window or full_trajectory",
+            "type": "str"
+        },
+        {
+            "name": "last_datetime",
+            "description": "Last initial time, inclusive; initial times step by the denoiser's window_stride from first_datetime",
+            "type": "str"
+        },
+        {
+            "name": "forecast_context_frames",
+            "description": "Known frames up to each initial time (c); the clean frame count for rolling",
+            "type": "int"
+        },
+        {
+            "name": "initial_state_noise_scale",
+            "description": "Standard deviation of the noise added to the latent truth of the initial frames (filtering's first frame, forecast context frames, reanalysis's guided first frame); its square is the MMPS variance of guidance toward them",
+            "type": "float"
+        },
+        {
+            "name": "initial_state_guidance",
+            "description": "Whether reanalysis also guides its first frame by MMPS toward the noised latent truth",
+            "type": "bool"
+        },
+        {
+            "name": "forecast_experiment_alt_id",
+            "description": "DiffDA: alternative ID of the forecast experiment (lead 1) it trains on and corrects; the placeholder for any other experiment",
+            "type": "str"
+        },
+        {
+            "name": "physical_climatology_dataset_alt_id",
+            "description": "Saved dataset alternative ID for the seasonal physical ERA5 climatology (soft mask)",
+            "type": "str"
+        },
+        {
+            "name": "soft_mask_sigma",
+            "description": "Softbleed Gaussian kernel width in latitude cells; 0 gives a hard mask",
+            "type": "float"
+        },
+        {
+            "name": "soft_mask_kernel_size",
+            "description": "Softbleed kernel diameter in latitude cells (odd)",
+            "type": "int"
+        },
+        {
+            "name": "soft_mask_resample_count",
+            "description": "RePaint repeats per sampling step; 1 means none",
+            "type": "int"
+        },
+        {
+            "name": "soft_mask_kriging_range",
+            "description": "Exponential covariance range of the known-field kriging, in latitude cells",
+            "type": "float"
+        },
+        {
+            "name": "soft_mask_kriging_drift",
+            "description": "Drift of the known-field kriging: linear (universal kriging in local north and east offsets) or constant (ordinary kriging)",
+            "type": "str"
+        },
+        {
+            "name": "tuning_first_datetimes",
+            "description": "Comma-separated validation start dates; soft-mask tuning runs one task per date in each stage",
+            "type": "str"
+        },
+        {
+            "name": "tuning_frame_stride",
+            "description": "Soft-mask tuning scores every n-th assimilation frame of each start date",
+            "type": "int"
+        },
+        {
+            "name": "tuning_kernel_sizes",
+            "description": "Comma-separated soft_mask_kernel_size candidates (odd cell counts) for soft-mask tuning stage 1",
+            "type": "str"
+        },
+        {
+            "name": "tuning_kriging_ranges",
+            "description": "Comma-separated soft_mask_kriging_range candidates (cells) for soft-mask tuning stage 1",
+            "type": "str"
+        },
+        {
+            "name": "tuning_kriging_drifts",
+            "description": "Comma-separated soft_mask_kriging_drift candidates for soft-mask tuning stage 1",
+            "type": "str"
+        },
+        {
+            "name": "tuning_sigmas",
+            "description": "Comma-separated soft_mask_sigma candidates (cells; 0 is the hard mask) for soft-mask tuning stage 2",
+            "type": "str"
+        },
+        {
+            "name": "tuning_distance_bins",
+            "description": "Comma-separated increasing bin edges (cells) of the optimal blend weight diagnostic in soft-mask tuning",
+            "type": "str"
+        },
+        {
+            "name": "tuning_top_k",
+            "description": "How many of the best candidates each soft-mask tuning stage records, best first",
+            "type": "int"
+        },
+        {
+            "name": "first_datetime",
+            "description": "Date of the initial state (a latent dataset date); for forecasts, the first initial time",
+            "type": "str"
+        },
+        {
+            "name": "inference_frame_count",
+            "description": "Number of inference (e.g., forecasting or filtering) frames including the initial state",
+            "type": "int"
+        },
+        {
+            "name": "ensemble_size",
+            "description": "Total number of ensemble members (forecasts: per initial time)",
+            "type": "int"
+        },
+        {
+            "name": "rng_seed",
+            "description": "Root random seed",
+            "type": "hex"
+        },
+        {
+            "name": "num_stations",
+            "description": "Maximum number of station metadata records to use",
+            "type": "int"
+        },
+        {
+            "name": "variable_low",
+            "description": "First observed physical channel index",
+            "type": "int"
+        },
+        {
+            "name": "variable_high",
+            "description": "Last observed physical channel index, inclusive",
+            "type": "int"
+        },
+        {
+            "name": "observation_variance",
+            "description": "Observation noise variance in standardized units",
+            "type": "float"
+        },
+        {
+            "name": "orbital_altitude",
+            "description": "Satellite orbital altitude in kilometers",
+            "type": "float"
+        },
+        {
+            "name": "inclination",
+            "description": "Satellite orbit inclination in degrees",
+            "type": "float"
+        },
+        {
+            "name": "initial_phase",
+            "description": "Initial satellite orbit phase in degrees",
+            "type": "float"
+        },
+        {
+            "name": "obs_freq",
+            "description": "Satellite orbit samples per hour",
+            "type": "int"
+        },
+        {
+            "name": "fov",
+            "description": "Satellite field-of-view radius in degrees",
+            "type": "float"
+        },
+        {
+            "name": "mmps_iterations",
+            "description": "Number of MMPS GMRES iterations",
+            "type": "int"
+        },
+        {
+            "name": "mmps_coefficient",
+            "description": "Coefficient for scaling the MMPS guidance strength",
+            "type": "float"
+        },
+        {
+            "name": "mmps_clip",
+            "description": "Maximum MMPS update magnitude. Zero turns off clipping",
+            "type": "float"
+        },
+        {
+            "name": "mmps_tweedie_covariance",
+            "description": "Whether MMPS uses the Tweedie covariance approximation",
+            "type": "bool"
+        },
+        {
+            "name": "blanket_overlap_frac",
+            "description": "Fraction of the blanket shared by adjacent reanalysis blankets",
+            "type": "float"
+        },
+        {
+            "name": "sampler_name",
+            "description": "Name of the sampler",
+            "type": "str"
+        },
+        {
+            "name": "correction_step_count",
+            "description": "Number of Langevin corrections per predictor-corrector step",
+            "type": "int"
+        },
+        {
+            "name": "langevin_step_size",
+            "description": "Langevin correction step size",
+            "type": "float"
+        },
+        {
+            "name": "optuna_direction",
+            "description": "minimize or maximize",
+            "type": "str"
+        },
+        {
+            "name": "float32_matmul_precision",
+            "description": "torch.set_float32_matmul_precision for assimilation: highest (full float32), high (TF32) or medium (bfloat16)",
+            "type": "str"
+        },
+        {
+            "name": "optuna_first_datetimes",
+            "description": "Comma-separated start dates; each Optuna trial runs one experiment per date and averages their objectives",
+            "type": "str"
+        },
+        {
+            "name": "optuna_param_group_name",
+            "description": "Name of the parameter group that contains the parameter that Optuna will be suggesting",
+            "type": "str"
+        },
+        {
+            "name": "optuna_param_name",
+            "description": "Name of the parameter that Optuna will be suggesting",
+            "type": "str"
+        },
+        {
+            "name": "optuna_param_type",
+            "description": "float or integer",
+            "type": "str"
+        },
+        {
+            "name": "optuna_param_max",
+            "description": "Upper bound of paramter values to try",
+            "type": "float"
+        },
+        {
+            "name": "optuna_param_min",
+            "description": "Lower bound of paramter values to try",
+            "type": "float"
+        },
+        {
+            "name": "optuna_param_log_space",
+            "description": "Whether to sample parameter values uniformly in log space",
+            "type": "bool"
+        },
+        {
+            "name": "validation_interval_steps",
+            "description": "Optimizer steps between validations",
+            "type": "int"
+        },
+        {
+            "name": "validation_sample_count",
+            "description": "Equally spaced validation states scored at each validation",
+            "type": "int"
+        },
+        {
+            "name": "latitude_weighting",
+            "description": "Whether the reconstruction loss weights errors by the cosine of latitude",
+            "type": "bool"
+        },
+        {
+            "name": "level_weighting",
+            "description": "Whether the reconstruction loss weights channels as GraphCast does",
+            "type": "bool"
+        },
+        {
+            "name": "latent_l2_weight",
+            "description": "Weight of the mean squared latent added to the reconstruction loss",
+            "type": "float"
+        },
+        {
+            "name": "shampoo_beta",
+            "description": "Shampoo preconditioner moving-average coefficient",
+            "type": "float"
+        },
+        {
+            "name": "precondition_frequency",
+            "description": "Optimizer steps between preconditioner updates",
+            "type": "int"
+        },
+        {
+            "name": "max_precondition_size",
+            "description": "Largest gradient dimension that is preconditioned",
+            "type": "int"
+        },
+        {
+            "name": "merge_dims",
+            "description": "Whether SOAP merges gradient dimensions before preconditioning",
+            "type": "bool"
+        }
+    ],
+    "parameter_groups": [
+        {
+            "name": "dataset_window",
+            "description": "Training, validation, and testing dataset",
+            "parameters": [
+                {"name": "train_start", "default": "1993-01-01T00:00:00Z"},
+                {"name": "train_end", "default": "2019-12-31T18:00:00Z"},
+                {"name": "val_start", "default": "2020-01-01T00:00:00Z"},
+                {"name": "val_end", "default": "2020-12-31T18:00:00Z"},
+                {"name": "test_start", "default": "2021-01-01T00:00:00Z"},
+                {"name": "test_end", "default": "2021-12-31T18:00:00Z"},
+                {"name": "frame_count", "default": "???"},
+                {"name": "window_stride", "default": "1"},
+                {"name": "batch_size", "default": "64"},
+                {"name": "num_workers", "default": "8"},
+                {"name": "single_validation_batch", "default": "False"}
+            ]
+        },
+        {
+            "name": "dataset_sources",
+            "description": "Analysis dataset sources",
+            "parameters": [
+                {"name": "physical_era5_dataset_alt_id", "default": "???"},
+                {"name": "physical_statistics_dataset_alt_id", "default": "???"},
+                {"name": "latent_era5_dataset_alt_id", "default": "???"},
+                {"name": "latent_statistics_dataset_alt_id", "default": "???"},
+                {"name": "station_metadata_dataset_alt_id", "default": "???"},
+                {"name": "physical_climatology_dataset_alt_id", "default": "???"},
+                {"name": "forecast_experiment_alt_id", "default": "???"}
+            ]
+        },
+        {
+            "name": "autoencoder",
+            "description": "Convolutional autoencoder architecture",
+            "parameters": [
+                {"name": "model_name", "default": "cae_240x121_f8c128"},
+                {"name": "in_channels", "default": "71"},
+                {"name": "autoencoder_context_channels", "default": "5"},
+                {"name": "autoencoder_latent_channels", "default": "128"},
+                {"name": "autoencoder_hidden_channels", "default": "128,256,384,512"},
+                {"name": "autoencoder_hidden_blocks", "default": "3,3,3,3"},
+                {"name": "autoencoder_resize", "default": "8"},
+                {"name": "autoencoder_saturation", "default": "softclip2"},
+                {"name": "autoencoder_saturation_bound", "default": "5.0"},
+                {"name": "autoencoder_latent_noise_level", "default": "0.01"},
+                {"name": "autoencoder_stride", "default": "2"},
+                {"name": "autoencoder_pixel_shuffle", "default": "True"},
+                {"name": "ffn_factor", "default": "1"},
+                {"name": "dropout", "default": "0.0"},
+                {"name": "patch_size_height", "default": "1"},
+                {"name": "patch_size_width", "default": "1"},
+                {"name": "autoencoder_periodic_longitude", "default": "True"},
+                {"name": "checkpointing", "default": "False"},
+                {"name": "autoencoder_identity_init", "default": "True"}
+            ]
+        },
+        {
+            "name": "denoiser",
+            "description": "ViDiT denoiser architecture",
+            "parameters": [
+                {"name": "in_channels", "default": "128"},
+                {"name": "model_name", "default": "vit_large"},
+                {"name": "architecture", "default": "vit"},
+                {"name": "mod_features", "default": "256"},
+                {"name": "hidden_channels", "default": "1024"},
+                {"name": "hidden_blocks", "default": "16"},
+                {"name": "ffn_factor", "default": "4"},
+                {"name": "attention_heads", "default": "8"},
+                {"name": "qk_norm", "default": "True"},
+                {"name": "rope", "default": "True"},
+                {"name": "patch_size_time", "default": "1"},
+                {"name": "patch_size_height", "default": "1"},
+                {"name": "patch_size_width", "default": "1"},
+                {"name": "dropout", "default": "0.0"},
+                {"name": "checkpointing", "default": "True"}
+            ]
+        },
+        {
+            "name": "optimizer",
+            "description": "Optimizer",
+            "parameters": [
+                {"name": "learning_rate", "default": "5e-4"},
+                {"name": "weight_decay", "default": "0.0"}
+            ]
+        },
+        {
+            "name": "optimizer_adamw",
+            "description": "AdamW optimizer",
+            "parameters": [
+                {"name": "beta_1", "default": "0.9"},
+                {"name": "beta_2", "default": "0.99"}
+            ]
+        },
+        {
+            "name": "trainer",
+            "description": "Lightning Trainer",
+            "parameters": [
+                {"name": "max_epochs", "default": "60"},
+                {"name": "precision", "default": "16-mixed"},
+                {"name": "accumulate_grad_batches", "default": "8"},
+                {"name": "gradient_clip_value", "default": "1.0"}
+            ]
+        },
+        {
+            "name": "autoencoder_checkpoint",
+            "description": "Lightning Trainer fit checkpoint",
+            "parameters": [
+                {"name": "training_experiment_alt_id", "default": "???"},
+                {"name": "training_checkpoint", "default": "???"}
+            ]
+        },
+        {
+            "name": "denoiser_checkpoint",
+            "description": "Lightning Trainer fit checkpoint",
+            "parameters": [
+                {"name": "training_experiment_alt_id", "default": "???"},
+                {"name": "training_checkpoint", "default": "???"}
+            ]
+        },
+        {
+            "name": "denoiser_inference",
+            "description": "Denoiser inference",
+            "parameters": [
+                {"name": "first_datetime", "default": "???"},
+                {"name": "inference_frame_count", "default": "???"},
+                {"name": "window_sampling_steps", "default": "32"},
+                {"name": "ensemble_size", "default": "10"},
+                {"name": "batch_size", "default": "1"},
+                {"name": "rng_seed", "default": "0x68677349427493637006171492518454787308"},
+                {"name": "initial_state_noise_scale", "default": "1e-2"}
+            ]
+        },
+        {
+            "name": "sampler_euler",
+            "description": "Euler sampler",
+            "parameters": [
+                {"name": "sampler_name", "default": "euler"}
+            ]
+        },
+        {
+            "name": "sampler_heun",
+            "description": "Heun sampler",
+            "parameters": [
+                {"name": "sampler_name", "default": "heun"}
+            ]
+        },
+        {
+            "name": "sampler_predictor_corrector",
+            "description": "Predictor-corrector sampler",
+            "parameters": [
+                {"name": "sampler_name", "default": "predictor_corrector"},
+                {"name": "correction_step_count", "default": "2"},
+                {"name": "langevin_step_size", "default": "0.1"}
+            ]
+        },
+        {
+            "name": "mmps",
+            "description": "MMPS filtering guidance",
+            "parameters": [
+                {"name": "mmps_iterations", "default": "2"},
+                {"name": "mmps_coefficient", "default": "1"},
+                {"name": "mmps_clip", "default": "0."},
+                {"name": "mmps_tweedie_covariance", "default": "True"}
+            ]
+        },
+        {
+            "name": "forecast",
+            "description": "Forecast method: strategy, initial times, lead, members and sampling",
+            "parameters": [
+                {"name": "forecast_strategy", "default": "sliding_window"},
+                {"name": "first_datetime", "default": "???"},
+                {"name": "last_datetime", "default": "???"},
+                {"name": "inference_frame_count", "default": "???"},
+                {"name": "ensemble_size", "default": "1"},
+                {"name": "forecast_context_frames", "default": "???"},
+                {"name": "initial_state_noise_scale", "default": "1e-2"},
+                {"name": "batch_size", "default": "1"},
+                {"name": "window_sampling_steps", "default": "???"},
+                {"name": "rng_seed", "default": "0x197069915830238953062179935165038058233"}
+            ]
+        },
+        {
+            "name": "diffda_checkpoint",
+            "description": "DiffDA assimilation: the trained DiffDA model (its dataset_sources->forecast_experiment_alt_id names the forecast)",
+            "parameters": [
+                {"name": "training_experiment_alt_id", "default": "???"},
+                {"name": "training_checkpoint", "default": "last"}
+            ]
+        },
+        {
+            "name": "soft_mask",
+            "description": "Soft-mask conditioning adapted from DiffDA, not the paper's method (replaces mmps); needs dataset_sources->physical_climatology_dataset_alt_id",
+            "parameters": [
+                {"name": "soft_mask_sigma", "default": "2.5"},
+                {"name": "soft_mask_kernel_size", "default": "11"},
+                {"name": "soft_mask_resample_count", "default": "1"},
+                {"name": "soft_mask_kriging_range", "default": "2.5"},
+                {"name": "soft_mask_kriging_drift", "default": "constant"}
+            ]
+        },
+        {
+            "name": "soft_mask_tuning",
+            "description": "Soft-mask tuning on the validation split: kriging (stage 1), then the mask width (stage 2)",
+            "parameters": [
+                {"name": "tuning_first_datetimes", "default": "???"},
+                {"name": "tuning_frame_stride", "default": "8"},
+                {"name": "tuning_kernel_sizes", "default": "???"},
+                {"name": "tuning_kriging_ranges", "default": "???"},
+                {"name": "tuning_kriging_drifts", "default": "constant,linear"},
+                {"name": "tuning_sigmas", "default": "???"},
+                {"name": "tuning_distance_bins", "default": "???"},
+                {"name": "tuning_top_k", "default": "3"}
+            ]
+        },
+        {
+            "name": "reanalysis",
+            "description": "Joint reanalysis period and blanket",
+            "parameters": [
+                {"name": "blanket_overlap_frac", "default": "0.5"},
+                {"name": "initial_state_guidance", "default": "False"}
+            ]
+        },
+        {
+            "name": "station_observations",
+            "description": "Synthetic station observation",
+            "parameters": [
+                {"name": "num_stations", "default": "11000"},
+                {"name": "variable_low", "default": "0"},
+                {"name": "variable_high", "default": "5"},
+                {"name": "observation_variance", "default": "1e-4"}
+            ]
+        },
+        {
+            "name": "satellite_observations",
+            "description": "Synthetic satellite swath observation",
+            "parameters": [
+                {"name": "variable_low", "default": "6"},
+                {"name": "variable_high", "default": "70"},
+                {"name": "observation_variance", "default": "1e-2"},
+                {"name": "orbital_altitude", "default": "800"},
+                {"name": "inclination", "default": "75"},
+                {"name": "initial_phase", "default": "0"},
+                {"name": "obs_freq", "default": "60"},
+                {"name": "fov", "default": "5"}
+            ]
+        },
+        {
+            "name": "rolling_diffusion_frames",
+            "description": "Rolling diffusion schedule",
+            "parameters": [
+                {"name": "clean_frame_frac", "default": "0"},
+                {"name": "noise_clean_frames", "default": "False"}
+            ]
+        },
+        {
+            "name": "diffusion_frames_erdm",
+            "description": "Elucidated rolling frame",
+            "parameters": [
+                {"name": "p_mean", "default": "2.0"},
+                {"name": "p_std", "default": "1.2"},
+                {"name": "noise_alpha", "default": "1.0"}
+            ]
+        },
+        {
+            "name": "prob_path_variance_preserving",
+            "description": "Variance-preserving probability path",
+            "parameters": [
+                {"name": "alpha", "default": "cos"},
+                {"name": "eta", "default": "1e-3"}
+            ]
+        },
+        {
+            "name": "prob_path_rectified",
+            "description": "Rectified probability path",
+            "parameters": [
+                {"name": "sigma_min", "default": "1e-3"},
+                {"name": "sigma_max", "default": "1e3"}
+            ]
+        },
+        {
+            "name": "prob_path_elucidated",
+            "description": "Elucidated probability path",
+            "parameters": [
+                {"name": "sigma_min", "default": "0.002"},
+                {"name": "sigma_max", "default": "500.0"},
+                {"name": "rho", "default": "-10.0"}
+            ]
+        },
+        {
+            "name": "matmul_precision",
+            "description": "Float32 matmul precision of assimilation runs; without this group, full float32",
+            "parameters": [
+                {"name": "float32_matmul_precision", "default": "high"}
+            ]
+        },
+        {
+            "name": "optuna",
+            "description": "Optuna hyperparmeter optimizer",
+            "parameters": [
+                {"name": "optuna_direction", "default": "minimize"},
+                {"name": "optuna_first_datetimes", "default": "???"}
+            ]
+        },
+        {
+            "name": "optuna_suggest_mmps_clip",
+            "description": "Optuna suggestion for mmps_clip",
+            "parameters": [
+                {"name": "optuna_param_group_name", "default": "mmps"},
+                {"name": "optuna_param_name", "default": "mmps_clip"},
+                {"name": "optuna_param_type", "default": "float"},
+                {"name": "optuna_param_max", "default": "600"},
+                {"name": "optuna_param_min", "default": "200"},
+                {"name": "optuna_param_log_space", "default": "False"}
+            ]
+        },
+        {
+            "name": "optuna_suggest_mmps_coefficient",
+            "description": "Optuna suggestion for mmps_coefficient",
+            "parameters": [
+                {"name": "optuna_param_group_name", "default": "mmps"},
+                {"name": "optuna_param_name", "default": "mmps_coefficient"},
+                {"name": "optuna_param_type", "default": "float"},
+                {"name": "optuna_param_max", "default": "20"},
+                {"name": "optuna_param_min", "default": "1"},
+                {"name": "optuna_param_log_space", "default": "False"}
+            ]
+        },
+        {
+            "name": "autoencoder_training",
+            "description": "Autoencoder training as Appa trains it: reconstruction loss and validation",
+            "parameters": [
+                {"name": "validation_interval_steps", "default": "43"},
+                {"name": "validation_sample_count", "default": "64"},
+                {"name": "latitude_weighting", "default": "True"},
+                {"name": "level_weighting", "default": "True"},
+                {"name": "latent_l2_weight", "default": "0.0"}
+            ]
+        },
+        {
+            "name": "optimizer_soap",
+            "description": "SOAP optimizer coefficients",
+            "parameters": [
+                {"name": "beta_1", "default": "0.9"},
+                {"name": "beta_2", "default": "0.99"},
+                {"name": "shampoo_beta", "default": "0.99"},
+                {"name": "precondition_frequency", "default": "16"},
+                {"name": "max_precondition_size", "default": "4096"},
+                {"name": "merge_dims", "default": "False"}
+            ]
+        }
+    ]
+}
