@@ -20,6 +20,7 @@ is on its own branch:
 | --- | --- |
 | Lorenz-63 with squared observations | [`lorenz63`](https://github.com/totony4real/RDA/tree/lorenz63) |
 | Surface quasi-geostrophic turbulence | [`sqg`](https://github.com/totony4real/RDA/tree/sqg) |
+| ERA5 global reanalysis | [`era5`](https://github.com/totony4real/RDA/tree/era5) |
 
 ## Installation
 
