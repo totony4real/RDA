@@ -9,7 +9,7 @@ import torch
 from tqdm import tqdm
 from rda import RollingFilter, mmps, spatial_lowpass
 from rda.metrics import rmse, fair_crps
-from model import load, SCALE
+from model import load, RAW_TO_PHYSICAL, SCALE, SIGMA_TRAIN
 from observations import load as load_observations, operator, operator_jvp
 
 FIELD = (2, 64, 64)
@@ -18,8 +18,11 @@ FIELD = (2, 64, 64)
 def initial_ensemble(truth, members, sigma, seed):
     """The first true state plus Gaussian noise of standard deviation sigma,
     [members, 2, 64, 64] in physical units."""
-    noise = np.random.RandomState(seed).normal(size=(members, *truth.shape))
-    return truth * SCALE + sigma * torch.from_numpy(noise).float()
+    # Add noise in raw units before conversion, as in the original experiment.
+    noise = np.random.RandomState(seed).normal(
+        scale=sigma / RAW_TO_PHYSICAL, size=(members, *truth.shape)
+    )
+    return (truth * SIGMA_TRAIN + torch.from_numpy(noise).float()) * RAW_TO_PHYSICAL
 
 
 def guidance(mask, config):

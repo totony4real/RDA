@@ -8,7 +8,8 @@ from rda import RollingVP
 from unet import Unet
 
 SIGMA_TRAIN = 2660.0  # raw fields are divided by this for training
-SCALE = SIGMA_TRAIN * 0.003061224412462883  # physical units per normalized unit
+RAW_TO_PHYSICAL = 0.003061224412462883
+SCALE = SIGMA_TRAIN * RAW_TO_PHYSICAL  # physical units per normalized unit
 
 
 class Denoiser(nn.Module):
@@ -48,7 +49,8 @@ def load(checkpoint, device):
     The returned model works in physical units."""
     checkpoint = Path(checkpoint)
     config = json.loads((checkpoint / "config.json").read_text())
-    sde = build(config, device, scale=SCALE)
+    # Match the original float32 tensor division on the model device.
+    sde = build(config, device, scale=torch.tensor(SCALE, dtype=torch.float32, device=device))
     state = torch.load(checkpoint / "state.pth", map_location=device, weights_only=True)
     sde.denoiser.load_state_dict(state)
     return sde.eval().requires_grad_(False)
