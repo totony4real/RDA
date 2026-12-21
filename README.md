@@ -5,6 +5,8 @@
 Weibin Chen\*, Taos Transue\*, Bohan Chen, Hong Zhang, Bao Wang, So Takao<br>
 \* Equal contribution
 
+[🤗 Hugging Face checkpoints](https://huggingface.co/Rolling-DA/RDA/tree/main)
+
 RDA uses a rolling diffusion model to estimate the state of a dynamical
 system from partial, noisy observations. The model forecasts several steps
 ahead by denoising a window of consecutive states in parallel. Each new
